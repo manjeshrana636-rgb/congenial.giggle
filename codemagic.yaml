@@ -1,0 +1,19 @@
+workflows:
+  jarvis:
+    name: Jarvis APK
+    max_build_duration: 30
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Build project
+        script: |
+          flutter create --org com.msr --project-name jarvis_app --platforms android .
+          cp jarvis_main.dart lib/main.dart
+          flutter pub add record http audioplayers flutter_secure_storage permission_handler flutter_tts path_provider
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle || true
+          flutter build apk --debug
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
